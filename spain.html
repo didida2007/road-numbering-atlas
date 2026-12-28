@@ -807,10 +807,11 @@
               <button type="button" id="layerClearBtn" class="head-link">Clear</button>
             </span>
           </div>
-          <div class="pill-group grid-3">
+          <div class="pill-group grid-2">
             <button type="button" id="toggleLabelsBtn" class="pill active">Cluster labels</button>
-            <button type="button" id="toggleCitiesBtn" class="pill active">Key cities</button>
             <button type="button" id="toggleProvsBtn" class="pill">Province names</button>
+            <button type="button" id="toggleKeyCitiesBtn" class="pill active" title="National hubs &amp; provincial capitals">Key cities</button>
+            <button type="button" id="toggleOtherCitiesBtn" class="pill" title="Secondary cities &amp; regional centers">Other cities</button>
           </div>
         </section>
 
@@ -67077,7 +67078,8 @@ window.SPAIN_LINES_DATA = {
       firstDigits: new Set(ALL_FIRST_DIGITS),
       selectedTags: new Set(), // keys of formatId + "|" + tag
       showLabels: true,
-      showCities: true,
+      showKeyCities: true,
+      showOtherCities: false,
       showProvs: false,
       centerLat: 40.0,
       centerLng: -3.2,
@@ -67228,7 +67230,8 @@ window.SPAIN_LINES_DATA = {
     const firstDigitClearBtn = document.getElementById("firstDigitClearBtn");
 
     const toggleLabelsBtn = document.getElementById("toggleLabelsBtn");
-    const toggleCitiesBtn = document.getElementById("toggleCitiesBtn");
+    const toggleKeyCitiesBtn = document.getElementById("toggleKeyCitiesBtn");
+    const toggleOtherCitiesBtn = document.getElementById("toggleOtherCitiesBtn");
     const toggleProvsBtn = document.getElementById("toggleProvsBtn");
     const layerAllBtn = document.getElementById("layerAllBtn");
     const layerClearBtn = document.getElementById("layerClearBtn");
@@ -67582,14 +67585,16 @@ window.SPAIN_LINES_DATA = {
       strokeBuckets(majorBuckets, baseW + 0.55 + (hasSelectedTags ? 0.5 : 0), 0.92);
       ctx.globalAlpha = 1;
 
-      // 3. Key cities (3-tier adaptive density by zoom & region focus)
+      // 3. Cities (Key cities = Tiers 1–2, Other cities = Tier 3)
       const placedBoxes = [];
-      if (state.showCities) {
+      if (state.showKeyCities || state.showOtherCities) {
         const showTier2 = !isInset && (scaleVal >= 82 || state.provinces.size <= 16);
-        const showTier3 = !isInset && (scaleVal >= 150 || state.provinces.size <= 6);
+        const showTier3 = !isInset && (scaleVal >= 120 || state.provinces.size <= 12);
         for (const c of CITIES) {
           if (!cityFilter(c)) continue;
           if (state.provinces.size > 0 && !state.provinces.has(c.province)) continue;
+          if (c.tier <= 2 && !state.showKeyCities) continue;
+          if (c.tier === 3 && !state.showOtherCities) continue;
           if (c.tier === 2 && !showTier2) continue;
           if (c.tier === 3 && !showTier3) continue;
 
@@ -67992,9 +67997,11 @@ window.SPAIN_LINES_DATA = {
 
       // Map Layer
       toggleLabelsBtn.classList.toggle("active", state.showLabels);
-      toggleCitiesBtn.classList.toggle("active", state.showCities);
+      toggleKeyCitiesBtn.classList.toggle("active", state.showKeyCities);
+      toggleOtherCitiesBtn.classList.toggle("active", state.showOtherCities);
       toggleProvsBtn.classList.toggle("active", state.showProvs);
-      setHeadPairState(layerAllBtn, layerClearBtn, (state.showLabels ? 1 : 0) + (state.showCities ? 1 : 0) + (state.showProvs ? 1 : 0), 3);
+      const activeLayers = (state.showLabels ? 1 : 0) + (state.showKeyCities ? 1 : 0) + (state.showOtherCities ? 1 : 0) + (state.showProvs ? 1 : 0);
+      setHeadPairState(layerAllBtn, layerClearBtn, activeLayers, 4);
 
       // Update top-left province badge when 1–3 provinces are selected (safe DOM construction)
       if (state.provinces.size >= 1 && state.provinces.size <= 3) {
@@ -68276,10 +68283,11 @@ window.SPAIN_LINES_DATA = {
     firstDigitClearBtn.addEventListener("click", () => { state.firstDigits.clear(); state.selectedTags.clear(); applyFilters(false); });
 
     toggleLabelsBtn.addEventListener("click", () => { state.showLabels = !state.showLabels; syncAllFilterControls(); drawMap(); });
-    toggleCitiesBtn.addEventListener("click", () => { state.showCities = !state.showCities; syncAllFilterControls(); drawMap(); });
+    toggleKeyCitiesBtn.addEventListener("click", () => { state.showKeyCities = !state.showKeyCities; syncAllFilterControls(); drawMap(); });
+    toggleOtherCitiesBtn.addEventListener("click", () => { state.showOtherCities = !state.showOtherCities; syncAllFilterControls(); drawMap(); });
     toggleProvsBtn.addEventListener("click", () => { state.showProvs = !state.showProvs; syncAllFilterControls(); drawMap(); });
-    layerAllBtn.addEventListener("click", () => { state.showLabels = true; state.showCities = true; state.showProvs = true; syncAllFilterControls(); drawMap(); });
-    layerClearBtn.addEventListener("click", () => { state.showLabels = false; state.showCities = false; state.showProvs = false; syncAllFilterControls(); drawMap(); });
+    layerAllBtn.addEventListener("click", () => { state.showLabels = true; state.showKeyCities = true; state.showOtherCities = true; state.showProvs = true; syncAllFilterControls(); drawMap(); });
+    layerClearBtn.addEventListener("click", () => { state.showLabels = false; state.showKeyCities = false; state.showOtherCities = false; state.showProvs = false; syncAllFilterControls(); drawMap(); });
 
     tagsClearBtn.addEventListener("click", () => { state.selectedTags.clear(); applyFilters(false); });
 
@@ -68301,7 +68309,8 @@ window.SPAIN_LINES_DATA = {
       replaceSet(state.firstDigits, ALL_FIRST_DIGITS);
       state.selectedTags.clear();
       state.showLabels = true;
-      state.showCities = true;
+      state.showKeyCities = true;
+      state.showOtherCities = false;
       state.showProvs = false;
       searchInput.value = "";
       searchClearBtn.classList.remove("visible");

@@ -410,10 +410,11 @@
               <button type="button" id="layerClearBtn" class="head-link">Clear</button>
             </span>
           </div>
-          <div class="pill-group grid-3">
+          <div class="pill-group grid-2">
             <button type="button" id="toggleLabelsBtn" class="pill active">Cluster labels</button>
-            <button type="button" id="toggleCitiesBtn" class="pill active">Key cities</button>
             <button type="button" id="toggleDeptsBtn" class="pill">Dept names</button>
+            <button type="button" id="toggleKeyCitiesBtn" class="pill active" title="Major hubs &amp; departmental capitals">Key cities</button>
+            <button type="button" id="toggleOtherCitiesBtn" class="pill" title="Sub-prefectures &amp; regional cities">Other cities</button>
           </div>
         </section>
 
@@ -81387,6 +81388,47 @@ window.FRANCE_LINES_DATA = {
       { name: "Mâcon", lat: 46.3069, lng: 4.8287, tier: 3, dept: "71 · Saône-et-Loire", region: "Bourgogne-Franche-Comté" },
       { name: "Porto-Vecchio", lat: 41.5912, lng: 9.2797, tier: 3, dept: "2A · Corse-du-Sud", region: "Corse" },
       { name: "Calvi", lat: 42.5667, lng: 8.7575, tier: 3, dept: "2B · Haute-Corse", region: "Corse" },
+      { name: "Saint-Nazaire", lat: 47.2735, lng: -2.2138, tier: 3, dept: "44 · Loire-Atlantique", region: "Pays de la Loire" },
+      { name: "Cholet", lat: 47.0600, lng: -0.8783, tier: 3, dept: "49 · Maine-et-Loire", region: "Pays de la Loire" },
+      { name: "Saumur", lat: 47.2600, lng: -0.0769, tier: 3, dept: "49 · Maine-et-Loire", region: "Pays de la Loire" },
+      { name: "Morlaix", lat: 48.5778, lng: -3.8278, tier: 3, dept: "29 · Finistère", region: "Bretagne" },
+      { name: "Fougères", lat: 48.3526, lng: -1.1997, tier: 3, dept: "35 · Ille-et-Vilaine", region: "Bretagne" },
+      { name: "Vichy", lat: 46.1278, lng: 3.4267, tier: 3, dept: "03 · Allier", region: "Auvergne-Rhône-Alpes" },
+      { name: "Roanne", lat: 46.0344, lng: 4.0725, tier: 3, dept: "42 · Loire", region: "Auvergne-Rhône-Alpes" },
+      { name: "Montélimar", lat: 44.5586, lng: 4.7508, tier: 3, dept: "26 · Drôme", region: "Auvergne-Rhône-Alpes" },
+      { name: "Antibes", lat: 43.5808, lng: 7.1251, tier: 3, dept: "06 · Alpes-Maritimes", region: "Provence-Alpes-Côte d'Azur" },
+      { name: "Fréjus", lat: 43.4332, lng: 6.7370, tier: 3, dept: "83 · Var", region: "Provence-Alpes-Côte d'Azur" },
+      { name: "Arles", lat: 43.6766, lng: 4.6278, tier: 3, dept: "13 · Bouches-du-Rhône", region: "Provence-Alpes-Côte d'Azur" },
+      { name: "Sète", lat: 43.4034, lng: 3.6961, tier: 3, dept: "34 · Hérault", region: "Occitanie" },
+      { name: "Alès", lat: 44.1249, lng: 4.0808, tier: 3, dept: "30 · Gard", region: "Occitanie" },
+      { name: "Millau", lat: 44.0983, lng: 3.0778, tier: 3, dept: "12 · Aveyron", region: "Occitanie" },
+      { name: "Castres", lat: 43.6056, lng: 2.2400, tier: 3, dept: "81 · Tarn", region: "Occitanie" },
+      { name: "Lourdes", lat: 43.0915, lng: -0.0457, tier: 3, dept: "65 · Hautes-Pyrénées", region: "Occitanie" },
+      { name: "Cognac", lat: 45.6958, lng: -0.3289, tier: 3, dept: "16 · Charente", region: "Nouvelle-Aquitaine" },
+      { name: "Saintes", lat: 45.7464, lng: -0.6334, tier: 3, dept: "17 · Charente-Maritime", region: "Nouvelle-Aquitaine" },
+      { name: "Bergerac", lat: 44.8508, lng: 0.4816, tier: 3, dept: "24 · Dordogne", region: "Nouvelle-Aquitaine" },
+      { name: "Arcachon", lat: 44.6523, lng: -1.1785, tier: 3, dept: "33 · Gironde", region: "Nouvelle-Aquitaine" },
+      { name: "Dax", lat: 43.7102, lng: -1.0537, tier: 3, dept: "40 · Landes", region: "Nouvelle-Aquitaine" },
+      { name: "Châtellerault", lat: 46.8178, lng: 0.5453, tier: 3, dept: "86 · Vienne", region: "Nouvelle-Aquitaine" },
+      { name: "Vierzon", lat: 47.2217, lng: 2.0694, tier: 3, dept: "18 · Cher", region: "Centre-Val de Loire" },
+      { name: "Montargis", lat: 47.9972, lng: 2.7328, tier: 3, dept: "45 · Loiret", region: "Centre-Val de Loire" },
+      { name: "Dreux", lat: 48.7364, lng: 1.3656, tier: 3, dept: "28 · Eure-et-Loir", region: "Centre-Val de Loire" },
+      { name: "Vendôme", lat: 47.7928, lng: 1.0656, tier: 3, dept: "41 · Loir-et-Cher", region: "Centre-Val de Loire" },
+      { name: "Boulogne-sur-Mer", lat: 50.7264, lng: 1.6147, tier: 3, dept: "62 · Pas-de-Calais", region: "Hauts-de-France" },
+      { name: "Valenciennes", lat: 50.3571, lng: 3.5183, tier: 3, dept: "59 · Nord", region: "Hauts-de-France" },
+      { name: "Compiègne", lat: 49.4179, lng: 2.8261, tier: 3, dept: "60 · Oise", region: "Hauts-de-France" },
+      { name: "Laon", lat: 49.5641, lng: 3.6244, tier: 3, dept: "02 · Aisne", region: "Hauts-de-France" },
+      { name: "Thionville", lat: 49.3579, lng: 6.1681, tier: 3, dept: "57 · Moselle", region: "Grand Est" },
+      { name: "Verdun", lat: 49.1599, lng: 5.3844, tier: 3, dept: "55 · Meuse", region: "Grand Est" },
+      { name: "Châlons-en-Champagne", lat: 48.9567, lng: 4.3631, tier: 3, dept: "51 · Marne", region: "Grand Est" },
+      { name: "Saint-Dizier", lat: 48.6378, lng: 4.9489, tier: 3, dept: "52 · Haute-Marne", region: "Grand Est" },
+      { name: "Chaumont", lat: 48.1117, lng: 5.1389, tier: 3, dept: "52 · Haute-Marne", region: "Grand Est" },
+      { name: "Haguenau", lat: 48.8156, lng: 7.7906, tier: 3, dept: "67 · Bas-Rhin", region: "Grand Est" },
+      { name: "Dole", lat: 47.0928, lng: 5.4906, tier: 3, dept: "39 · Jura", region: "Bourgogne-Franche-Comté" },
+      { name: "Lons-le-Saunier", lat: 46.6744, lng: 5.5542, tier: 3, dept: "39 · Jura", region: "Bourgogne-Franche-Comté" },
+      { name: "Sens", lat: 48.1979, lng: 3.2828, tier: 3, dept: "89 · Yonne", region: "Bourgogne-Franche-Comté" },
+      { name: "Meaux", lat: 48.9603, lng: 2.8784, tier: 3, dept: "77 · Seine-et-Marne", region: "Île-de-France" },
+      { name: "Fontainebleau", lat: 48.4047, lng: 2.7016, tier: 3, dept: "77 · Seine-et-Marne", region: "Île-de-France" },
     ];
 
     // Whisper-soft editorial paper tints per Region so all 13 regions separate gently
@@ -81459,7 +81501,8 @@ window.FRANCE_LINES_DATA = {
       firstDigits: new Set(ALL_FIRST_DIGITS),
       selectedTags: new Set(),
       showLabels: true,
-      showCities: true,
+      showKeyCities: true,
+      showOtherCities: false,
       showDepts: false,
       centerLat: 46.5,
       centerLng: 2.2,
@@ -81589,7 +81632,8 @@ window.FRANCE_LINES_DATA = {
     const firstDigitClearBtn = document.getElementById("firstDigitClearBtn");
 
     const toggleLabelsBtn = document.getElementById("toggleLabelsBtn");
-    const toggleCitiesBtn = document.getElementById("toggleCitiesBtn");
+    const toggleKeyCitiesBtn = document.getElementById("toggleKeyCitiesBtn");
+    const toggleOtherCitiesBtn = document.getElementById("toggleOtherCitiesBtn");
     const toggleDeptsBtn = document.getElementById("toggleDeptsBtn");
     const layerAllBtn = document.getElementById("layerAllBtn");
     const layerClearBtn = document.getElementById("layerClearBtn");
@@ -81865,13 +81909,15 @@ window.FRANCE_LINES_DATA = {
       strokeBuckets(majorBuckets, baseW + 0.65 + (hasSelectedTags ? 0.5 : 0), 0.92);
       ctx.globalAlpha = 1;
 
-      // 3. Curated key cities
+      // 3. Curated cities (Key cities = Tiers 1–2, Other cities = Tier 3)
       const placedBoxes = [];
-      if (state.showCities) {
+      if (state.showKeyCities || state.showOtherCities) {
         const showTier2 = state.scale >= 125 || state.depts.size <= 14;
-        const showTier3 = state.scale >= 250 || state.depts.size <= 2;
+        const showTier3 = state.scale >= 125 || state.depts.size <= 14;
         for (const c of CITIES) {
           if (state.depts.size > 0 && !state.depts.has(c.dept)) continue;
+          if (c.tier <= 2 && !state.showKeyCities) continue;
+          if (c.tier === 3 && !state.showOtherCities) continue;
           if (c.tier === 2 && !showTier2) continue;
           if (c.tier === 3 && !showTier3) continue;
           const x = offX + (c.lng - cLng) * scX;
@@ -82067,9 +82113,11 @@ window.FRANCE_LINES_DATA = {
       setHeadPairState(firstDigitAllBtn, firstDigitClearBtn, [...state.firstDigits].filter((d) => availFirst.has(d)).length, availFirst.size);
 
       toggleLabelsBtn.classList.toggle("active", state.showLabels);
-      toggleCitiesBtn.classList.toggle("active", state.showCities);
+      toggleKeyCitiesBtn.classList.toggle("active", state.showKeyCities);
+      toggleOtherCitiesBtn.classList.toggle("active", state.showOtherCities);
       toggleDeptsBtn.classList.toggle("active", state.showDepts);
-      setHeadPairState(layerAllBtn, layerClearBtn, (state.showLabels ? 1 : 0) + (state.showCities ? 1 : 0) + (state.showDepts ? 1 : 0), 3);
+      const activeLayers = (state.showLabels ? 1 : 0) + (state.showKeyCities ? 1 : 0) + (state.showOtherCities ? 1 : 0) + (state.showDepts ? 1 : 0);
+      setHeadPairState(layerAllBtn, layerClearBtn, activeLayers, 4);
 
       // Update top-left department badge when 1–3 departments are selected (safe DOM construction)
       if (state.depts.size >= 1 && state.depts.size <= 3) {
@@ -82274,10 +82322,11 @@ window.FRANCE_LINES_DATA = {
     firstDigitClearBtn.addEventListener("click", () => { state.firstDigits.clear(); state.selectedTags.clear(); applyFilters(false); });
 
     toggleLabelsBtn.addEventListener("click", () => { state.showLabels = !state.showLabels; syncAllFilterControls(); drawMap(); });
-    toggleCitiesBtn.addEventListener("click", () => { state.showCities = !state.showCities; syncAllFilterControls(); drawMap(); });
+    toggleKeyCitiesBtn.addEventListener("click", () => { state.showKeyCities = !state.showKeyCities; syncAllFilterControls(); drawMap(); });
+    toggleOtherCitiesBtn.addEventListener("click", () => { state.showOtherCities = !state.showOtherCities; syncAllFilterControls(); drawMap(); });
     toggleDeptsBtn.addEventListener("click", () => { state.showDepts = !state.showDepts; syncAllFilterControls(); drawMap(); });
-    layerAllBtn.addEventListener("click", () => { state.showLabels = true; state.showCities = true; state.showDepts = true; syncAllFilterControls(); drawMap(); });
-    layerClearBtn.addEventListener("click", () => { state.showLabels = false; state.showCities = false; state.showDepts = false; syncAllFilterControls(); drawMap(); });
+    layerAllBtn.addEventListener("click", () => { state.showLabels = true; state.showKeyCities = true; state.showOtherCities = true; state.showDepts = true; syncAllFilterControls(); drawMap(); });
+    layerClearBtn.addEventListener("click", () => { state.showLabels = false; state.showKeyCities = false; state.showOtherCities = false; state.showDepts = false; syncAllFilterControls(); drawMap(); });
 
     tagsClearBtn.addEventListener("click", () => { state.selectedTags.clear(); applyFilters(false); });
 
@@ -82298,7 +82347,8 @@ window.FRANCE_LINES_DATA = {
       replaceSet(state.firstDigits, ALL_FIRST_DIGITS);
       state.selectedTags.clear();
       state.showLabels = true;
-      state.showCities = true;
+      state.showKeyCities = true;
+      state.showOtherCities = false;
       state.showDepts = false;
       searchInput.value = "";
       searchClearBtn.classList.remove("visible");
