@@ -945,8 +945,10 @@
         min-height: 0;
       }
       .format-legend {
-        top: 10px;
-        right: 10px;
+        top: auto;
+        right: auto;
+        bottom: 82px;
+        left: 10px;
         padding: 6px 9px;
       }
       .map-top-bar {
@@ -69190,8 +69192,8 @@ window.SPAIN_LINES_DATA = {
       applyFilters(!keepZoom);
     });
 
-    wireMultiGroup(digitsGroup, "digits", { fitOnChange: false });
-    wireMultiGroup(firstDigitGroup, "firstDigits", { fitOnChange: false });
+    wireMultiGroup(digitsGroup, "digits", { fitOnChange: false, clearsRule: true });
+    wireMultiGroup(firstDigitGroup, "firstDigits", { fitOnChange: false, clearsRule: true });
 
     // Unified All · Clear handlers (always mutate in place!)
     roadTypeAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.roadTypes, ROAD_TYPES); state.selectedTags.clear(); applyFilters(false); });
@@ -69234,11 +69236,11 @@ window.SPAIN_LINES_DATA = {
       applyFilters(!stayInArchipelago);
     });
 
-    digitsAllBtn.addEventListener("click", () => { replaceSet(state.digits, ALL_DIGITS); state.selectedTags.clear(); applyFilters(false); });
-    digitsClearBtn.addEventListener("click", () => { state.digits.clear(); state.selectedTags.clear(); applyFilters(false); });
+    digitsAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.digits, ALL_DIGITS); state.selectedTags.clear(); applyFilters(false); });
+    digitsClearBtn.addEventListener("click", () => { clearActiveRule(); state.digits.clear(); state.selectedTags.clear(); applyFilters(false); });
 
-    firstDigitAllBtn.addEventListener("click", () => { replaceSet(state.firstDigits, ALL_FIRST_DIGITS); state.selectedTags.clear(); applyFilters(false); });
-    firstDigitClearBtn.addEventListener("click", () => { state.firstDigits.clear(); state.selectedTags.clear(); applyFilters(false); });
+    firstDigitAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.firstDigits, ALL_FIRST_DIGITS); state.selectedTags.clear(); applyFilters(false); });
+    firstDigitClearBtn.addEventListener("click", () => { clearActiveRule(); state.firstDigits.clear(); state.selectedTags.clear(); applyFilters(false); });
 
     toggleLabelsBtn.addEventListener("click", () => { state.showLabels = !state.showLabels; syncAllFilterControls(); drawMap(); });
     toggleKeyCitiesBtn.addEventListener("click", () => { state.showKeyCities = !state.showKeyCities; syncAllFilterControls(); drawMap(); });
