@@ -1,16 +1,17 @@
 # Road Numbering Atlas
 
-Simple, interactive maps for exploring geographic road-numbering trends across **Spain**, **France**, and **Japan** — built for fun and GeoGuessr study.
+Simple, interactive maps for exploring geographic road-numbering trends across **Spain**, **France**, **Japan**, and **Brazil** — built for fun and GeoGuessr study.
 
 Fully vibe coded :)
 
 ## What's Inside
 - **Spain** — Mainland Spain, Balearic Islands, Canary Islands, Ceuta & Melilla (52 territories) across Expressway, National, Regional, and Provincial roads, plus **17** curated patterns.
 - **France** — All 13 regions and 96 metropolitan departments with Autoroutes (`A`), Nationales (`N`), and Départementales (`D`), plus **5** curated patterns.
-- **Japan** — All 8 regions and 47 prefectures with Expressways (`E`), National Routes (`N`), and Prefectural roads (`P`), bilingual Romaji/Japanese city labels, plus **12** curated patterns (including ordered `N101–244` with a 2-digit color palette).
+- **Japan** — All 8 regions and 47 prefectures with Expressways (`E`), National Routes (`N`), and Prefectural roads (`P`), bilingual Romaji/Japanese city labels, plus **12** curated patterns (including ordered `N101–244` and countrywide `Hokkaido P1xxx`).
+- **Brazil** — All 27 federative units with National (`BR`) and State roads, plus **16** curated patterns (National `BR-0xx–3xx`, multi-state Federal System, `3xx` diagonal parity ramps, São Paulo Even/Odd distance & azimuth toggle, merged `PB/PE`, `GO-2xx`, `SE-2xx`, `LMG-6xx–8xx`, and countrywide `AMG` 4-digit). Coincident federal prefixes (`MGC`, `CMG`, `RSC`, `PRC`, `PRT`) are mapped cleanly to `BR`.
 - **`Patterns` tab** — Sortable by road type or study rating (1★–5★), with a collapsible scoring methodology based on scope, spatial purity, scan difficulty, learnability, road-km encounter share, Shannon-entropy zone resolution, and coverage.
-- Color-coded by **first digit** (with automatic 2-digit and format palettes for special systems like `OU-01xx–12xx`, `RM-A–F`, and `N101–244`).
-- Multi-token search (e.g., `A13 la rioja`, `D512 63`, `P12 hokkaido`, `東京`), prefix tag highlighting, and optional border/city layers.
+- Unified **`Color by: 1st digit · 2nd digit`** toggle (defaults to 1st digit, auto-switches to 2nd digit when narrowed to a single first digit; format palette for `RM-A–F`).
+- Multi-token search (e.g., `A13 la rioja`, `D512 63`, `P12 hokkaido`, `東京`, `BR-453`, `LMG 700`, `AMG 1000`), prefix tag highlighting, and optional border/city layers.
 - Self-contained static HTML files — no external CDNs or map tile servers required.
 
 ## Data Attribution

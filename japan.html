@@ -450,6 +450,10 @@
     .pill-group.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .pill-group.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .pill-group.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .color-digit-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 7px; padding-top: 6px; border-top: 1px dashed #eef0f3;
+    }
 
     .pill {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -691,6 +695,14 @@
             <button type="button" class="pill mono" data-value="7">7</button>
             <button type="button" class="pill mono" data-value="8">8</button>
             <button type="button" class="pill mono" data-value="9">9</button>
+          </div>
+          <div class="color-digit-row">
+            <span class="section-label">Color by</span>
+            <span class="head-actions">
+              <button type="button" id="colorFirstDigitBtn" class="head-link active">1st digit</button>
+              <span>·</span>
+              <button type="button" id="colorSecondDigitBtn" class="head-link">2nd digit</button>
+            </span>
           </div>
         </section>
 
@@ -40422,17 +40434,6 @@ window.JAPAN_LINES_DATA = {
       });
     }
 
-    const RULE_PALETTE = [
-      "#dc2626", "#2563eb", "#d97706", "#15803d", "#7c3aed", "#0891b2",
-      "#db2777", "#65a30d", "#92400e", "#0f766e", "#475569", "#ea580c",
-      "#a21caf", "#ca8a04", "#0369a1", "#be123c",
-    ];
-    function rulePaletteColor(idx) {
-      if (idx < RULE_PALETTE.length) return RULE_PALETTE[idx];
-      const h = Math.round((idx * 137.508) % 360);
-      return `hsl(${h}, 72%, 44%)`;
-    }
-
     function shortTagLabel(tag) {
       const m = tag.match(/(\d+x*)$/i);
       return m ? m[1] : tag;
@@ -40442,10 +40443,10 @@ window.JAPAN_LINES_DATA = {
       return shortTagLabel(tag).charAt(0);
     }
 
-    function twoDigitOfTag(tag) {
+    function secondDigitOfTag(tag) {
       const s = shortTagLabel(tag);
-      const m = s.match(/^(\d{2})/);
-      return m ? m[1] : s.slice(0, 2);
+      const m = s.match(/^\d(\d)/);
+      return m ? m[1] : s.charAt(0);
     }
 
     function tagKey(l) {
@@ -40454,12 +40455,7 @@ window.JAPAN_LINES_DATA = {
 
     function colorForLine(tk, roadType) {
       if (state.formatColors && roadType && state.formatColors[roadType]) return state.formatColors[roadType];
-      if (state.twoDigitColors && tk) {
-        const sep = tk.lastIndexOf("|");
-        const tag = sep >= 0 ? tk.slice(sep + 1) : tk;
-        const td = twoDigitOfTag(tag);
-        if (state.twoDigitColors[td]) return state.twoDigitColors[td];
-      }
+      if (state.colorByDigit === "2") return TAG_COLORS_2D.get(tk) || TAG_COLORS.get(tk) || "#334155";
       return TAG_COLORS.get(tk) || "#334155";
     }
 
@@ -40524,7 +40520,7 @@ window.JAPAN_LINES_DATA = {
         name: "National Routes",
         code: "N101\u2013244",
         metrics: { roadType: "National", areaKm2: 370956, prefs: 46, roads: 139, corePurity: 67, coverage: 0.716, digitClass: "3d", spanKm: 2094, kmShare: 0.086, zoneBits: 3.89, learnability: 88 },
-        preset: { roadTypes: ["National (N)"], regions: ALL_REGIONS, prefs: ALL_PREFS, digits: ["3"], firstDigits: ["1", "2"], numRange: [101, 244], colorBy: "twoDigit", showOtherCities: false },
+        preset: { roadTypes: ["National (N)"], regions: ALL_REGIONS, prefs: ALL_PREFS, digits: ["3"], firstDigits: ["1", "2"], numRange: [101, 244], colorByDigit: "2", showOtherCities: false },
       },
       // Prefectural (11)
       {
@@ -40664,13 +40660,20 @@ window.JAPAN_LINES_DATA = {
     };
 
     const TAG_COLORS = new Map();
+    const TAG_COLORS_2D = new Map();
     {
       const byGrpFirst = new Map();
+      const byGrpSecond = new Map();
       for (const l of ALL_LINES) {
         const fd = firstDigitOfTag(l.tag);
         const grp = l.roadType + "|" + l.scopeKey + "|" + fd;
         if (!byGrpFirst.has(grp)) byGrpFirst.set(grp, new Set());
         byGrpFirst.get(grp).add(tagKey(l));
+
+        const sd = secondDigitOfTag(l.tag);
+        const grp2 = l.roadType + "|" + l.scopeKey + "|" + sd;
+        if (!byGrpSecond.has(grp2)) byGrpSecond.set(grp2, new Set());
+        byGrpSecond.get(grp2).add(tagKey(l));
       }
       const TONE_STEPS = [
         [ 0, 0, 0], [-4, -6, 10], [ 4, 4, -10], [-3, -10, 5], [ 3, 2, -5],
@@ -40686,6 +40689,18 @@ window.JAPAN_LINES_DATA = {
           const s = Math.max(16, Math.min(92, fam.s + step[1]));
           const l = Math.max(24, Math.min(62, fam.l + step[2]));
           TAG_COLORS.set(fullKey, `hsl(${h}, ${s}%, ${l}%)`);
+        });
+      }
+      for (const [grp, set] of byGrpSecond) {
+        const sd = grp.split("|").pop();
+        const fam = FIRST_DIGIT_FAMILIES[sd] || { h: 215, s: 45, l: 45 };
+        const sorted = [...set].sort();
+        sorted.forEach((fullKey, idx) => {
+          const step = TONE_STEPS[idx % TONE_STEPS.length];
+          const h = (fam.h + step[0] + 360) % 360;
+          const s = Math.max(16, Math.min(92, fam.s + step[1]));
+          const l = Math.max(24, Math.min(62, fam.l + step[2]));
+          TAG_COLORS_2D.set(fullKey, `hsl(${h}, ${s}%, ${l}%)`);
         });
       }
     }
@@ -40711,8 +40726,8 @@ window.JAPAN_LINES_DATA = {
       showMethodology: false,
       activeRuleId: null,
       numRange: null,
+      colorByDigit: "1",
       formatColors: null,
-      twoDigitColors: null,
       formatLegend: null,
       centerLat: 37.5,
       centerLng: 137.8,
@@ -40847,6 +40862,8 @@ window.JAPAN_LINES_DATA = {
     const firstDigitGroup = document.getElementById("firstDigitGroup");
     const firstDigitAllBtn = document.getElementById("firstDigitAllBtn");
     const firstDigitClearBtn = document.getElementById("firstDigitClearBtn");
+    const colorFirstDigitBtn = document.getElementById("colorFirstDigitBtn");
+    const colorSecondDigitBtn = document.getElementById("colorSecondDigitBtn");
 
     const toggleLabelsBtn = document.getElementById("toggleLabelsBtn");
     const toggleKeyCitiesBtn = document.getElementById("toggleKeyCitiesBtn");
@@ -41418,6 +41435,8 @@ window.JAPAN_LINES_DATA = {
         b.classList.toggle("active", state.firstDigits.has(v) && !b.disabled);
       });
       setHeadPairState(firstDigitAllBtn, firstDigitClearBtn, [...state.firstDigits].filter((d) => availFirst.has(d)).length, availFirst.size);
+      colorFirstDigitBtn.classList.toggle("active", state.colorByDigit === "1");
+      colorSecondDigitBtn.classList.toggle("active", state.colorByDigit === "2");
 
       toggleLabelsBtn.classList.toggle("active", state.showLabels);
       toggleKeyCitiesBtn.classList.toggle("active", state.showKeyCities);
@@ -41588,12 +41607,15 @@ window.JAPAN_LINES_DATA = {
       else drawMap();
     }
 
+    function autoSyncColorDigit() {
+      state.colorByDigit = (state.firstDigits.size === 1) ? "2" : "1";
+    }
+
     function clearActiveRule() {
-      if (!state.activeRuleId && !state.numRange && !state.formatColors && !state.twoDigitColors && !state.formatLegend) return;
+      if (!state.activeRuleId && !state.numRange && !state.formatColors && !state.formatLegend) return;
       state.activeRuleId = null;
       state.numRange = null;
       state.formatColors = null;
-      state.twoDigitColors = null;
       state.formatLegend = null;
       renderRulesPanel();
       renderFormatLegend();
@@ -41781,7 +41803,6 @@ window.JAPAN_LINES_DATA = {
       state.activeRuleId = rule.id;
       state.numRange = p.numRange ? [...p.numRange] : null;
       state.formatColors = null;
-      state.twoDigitColors = null;
       state.formatLegend = null;
 
       replaceSet(state.roadTypes, p.roadTypes || ROAD_TYPES);
@@ -41809,55 +41830,16 @@ window.JAPAN_LINES_DATA = {
       }
       replaceSet(state.digits, p.digits || ALL_DIGITS);
       replaceSet(state.firstDigits, p.firstDigits || ALL_FIRST_DIGITS);
+      if (p.colorByDigit) state.colorByDigit = p.colorByDigit;
+      else autoSyncColorDigit();
 
-      // Reusable custom palette support for twoDigit & format modes (auto-generates palette + legend when omitted)
-      if (p.colorBy === "twoDigit") {
-        const tdSet = new Set();
-        let xSuffix = "";
-        for (const l of ALL_LINES) {
-          if (!state.roadTypes.has(l.roadType)) continue;
-          if (!state.regions.has(l.region)) continue;
-          if (!state.prefs.has(l.pref)) continue;
-          if (!state.digits.has(String(l.digits))) continue;
-          if (!state.firstDigits.has(firstDigitOfTag(l.tag))) continue;
-          if (state.numRange && (l.numVal < state.numRange[0] || l.numVal > state.numRange[1])) continue;
-          const td = twoDigitOfTag(l.tag);
-          tdSet.add(td);
-          if (!xSuffix) {
-            xSuffix = shortTagLabel(l.tag).slice(td.length);
-          }
-        }
-        const tdKeys = [...tdSet].sort();
-        const colors = {};
-        tdKeys.forEach((td, idx) => {
-          colors[td] = (p.twoDigitColors && p.twoDigitColors[td]) ? p.twoDigitColors[td] : rulePaletteColor(idx);
-        });
-        state.twoDigitColors = colors;
-        state.formatLegend = p.formatLegend || {
-          title: (p.legendTitle || `${rule.name} ${rule.code}`).toUpperCase(),
-          items: tdKeys.map((td) => ({ label: `${td}${xSuffix}`, color: colors[td] })),
-        };
-      } else if (p.formatColors) {
+      if (p.formatColors) {
         state.formatColors = { ...p.formatColors };
         state.formatLegend = p.formatLegend || {
           title: (p.legendTitle || `${rule.name} ${rule.code}`).toUpperCase(),
           items: Object.entries(state.formatColors).map(([rt, color]) => ({
             label: rt,
             color,
-          })),
-        };
-      } else if (p.colorBy === "format") {
-        const rtList = p.roadTypes || [];
-        const colors = {};
-        rtList.forEach((rt, idx) => {
-          colors[rt] = rulePaletteColor(idx);
-        });
-        state.formatColors = colors;
-        state.formatLegend = p.formatLegend || {
-          title: (p.legendTitle || `${rule.name} ${rule.code}`).toUpperCase(),
-          items: rtList.map((rt) => ({
-            label: rt,
-            color: colors[rt],
           })),
         };
       }
@@ -41879,7 +41861,7 @@ window.JAPAN_LINES_DATA = {
     tabExploreBtn.addEventListener("click", () => setSidebarTab("explore"));
     tabRulesBtn.addEventListener("click", () => setSidebarTab("rules"));
 
-    function wireMultiGroup(groupEl, stateKey, { fitOnChange = false, syncPrefs = false, clearsRule = false, clearsNumRange = false } = {}) {
+    function wireMultiGroup(groupEl, stateKey, { fitOnChange = false, syncPrefs = false, clearsRule = false, clearsNumRange = false, syncColorDigit = false } = {}) {
       groupEl.addEventListener("click", (e) => {
         const btn = e.target.closest(".pill");
         if (!btn || btn.disabled) return;
@@ -41892,6 +41874,7 @@ window.JAPAN_LINES_DATA = {
           const ps = REG_TO_PREFS.get(val);
           if (ps) for (const p of ps) state.prefs.add(p);
         }
+        if (syncColorDigit) autoSyncColorDigit();
         if (clearsRule || (clearsNumRange && state.numRange)) clearActiveRule();
         state.selectedTags.clear();
         applyFilters(fitOnChange);
@@ -41904,7 +41887,7 @@ window.JAPAN_LINES_DATA = {
     wireMultiGroup(regionGroup, "regions", { fitOnChange: true, syncPrefs: true, clearsRule: true });
     wireMultiGroup(prefGroup, "prefs", { fitOnChange: true, clearsRule: true });
     wireMultiGroup(digitsGroup, "digits", { fitOnChange: false, clearsRule: true });
-    wireMultiGroup(firstDigitGroup, "firstDigits", { fitOnChange: false, clearsRule: true });
+    wireMultiGroup(firstDigitGroup, "firstDigits", { fitOnChange: false, clearsRule: true, syncColorDigit: true });
 
     roadTypeAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.roadTypes, ROAD_TYPES); state.selectedTags.clear(); applyFilters(false); });
     roadTypeClearBtn.addEventListener("click", () => { clearActiveRule(); state.roadTypes.clear(); state.selectedTags.clear(); applyFilters(false); });
@@ -41918,8 +41901,19 @@ window.JAPAN_LINES_DATA = {
     digitsAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.digits, ALL_DIGITS); state.selectedTags.clear(); applyFilters(false); });
     digitsClearBtn.addEventListener("click", () => { clearActiveRule(); state.digits.clear(); state.selectedTags.clear(); applyFilters(false); });
 
-    firstDigitAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.firstDigits, ALL_FIRST_DIGITS); state.selectedTags.clear(); applyFilters(false); });
-    firstDigitClearBtn.addEventListener("click", () => { clearActiveRule(); state.firstDigits.clear(); state.selectedTags.clear(); applyFilters(false); });
+    firstDigitAllBtn.addEventListener("click", () => { clearActiveRule(); replaceSet(state.firstDigits, ALL_FIRST_DIGITS); autoSyncColorDigit(); state.selectedTags.clear(); applyFilters(false); });
+    firstDigitClearBtn.addEventListener("click", () => { clearActiveRule(); state.firstDigits.clear(); autoSyncColorDigit(); state.selectedTags.clear(); applyFilters(false); });
+
+    colorFirstDigitBtn.addEventListener("click", () => {
+      if (state.colorByDigit === "1") return;
+      state.colorByDigit = "1";
+      applyFilters(false);
+    });
+    colorSecondDigitBtn.addEventListener("click", () => {
+      if (state.colorByDigit === "2") return;
+      state.colorByDigit = "2";
+      applyFilters(false);
+    });
 
     toggleLabelsBtn.addEventListener("click", () => { state.showLabels = !state.showLabels; syncAllFilterControls(); drawMap(); });
     toggleKeyCitiesBtn.addEventListener("click", () => { state.showKeyCities = !state.showKeyCities; syncAllFilterControls(); drawMap(); });
@@ -41946,6 +41940,7 @@ window.JAPAN_LINES_DATA = {
       replaceSet(state.prefs, ALL_PREFS);
       replaceSet(state.digits, ALL_DIGITS);
       replaceSet(state.firstDigits, ALL_FIRST_DIGITS);
+      state.colorByDigit = "1";
       state.selectedTags.clear();
       state.showLabels = true;
       state.showKeyCities = true;
@@ -42397,6 +42392,7 @@ window.JAPAN_LINES_DATA = {
         }
         state.digits.add(it.digits);
         state.firstDigits.add(it.firstDigit);
+        autoSyncColorDigit();
         replaceSet(state.selectedTags, [it.tk]);
         applyFilters(false);
         zoomToBox(it.minLat, it.maxLat, it.minLng, it.maxLng);
