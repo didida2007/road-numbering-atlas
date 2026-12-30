@@ -523,6 +523,7 @@
     }
     .grad-swatch.even { background: linear-gradient(90deg, #0ea5c6, #2058c2, #141a5c); }
     .grad-swatch.odd { background: linear-gradient(90deg, #f25c2a, #c21d32, #580b2f); }
+    .grad-swatch.azimuth { background: linear-gradient(90deg, #e85d04, #12945a, #0284c7, #7c3aed, #e11d48); }
 
     .selected-banner {
       position: static; transform: none; margin: 0 auto; pointer-events: auto;
@@ -18136,6 +18137,32 @@ window.BRAZIL_LINES_DATA = {
       return ramp[Math.max(0, Math.min(9, d2))];
     }
 
+    const SP_AZIMUTH_STOPS = [
+      [214,  40,  40], //   0° N   Crimson Red
+      [232,  93,   4], //  30° NNE Flame Orange
+      [217, 119,   6], //  60° ENE Deep Amber
+      [154, 130,   0], //  90° E   Olive Gold
+      [ 77, 154,  26], // 120° ESE Leaf Green
+      [ 18, 148,  90], // 150° SSE Emerald
+      [ 13, 148, 136], // 180° S   Teal
+      [  2, 132, 199], // 210° SSW Cerulean
+      [ 37,  99, 235], // 240° WSW Royal Blue
+      [ 79,  70, 229], // 270° W   Indigo
+      [124,  58, 237], // 300° WNW Violet
+      [192,  38, 211], // 330° NNW Magenta
+      [225,  29,  72], // 360° N   Rose Crimson
+    ];
+
+    function azimuthColorForNum(numVal) {
+      const n = Math.trunc(numVal || 0);
+      if (n < 0 || n > 360) return "#94a3b8";
+      const pos = (n / 360) * 12;
+      const i = Math.min(11, Math.floor(pos));
+      const t = pos - i;
+      const a = SP_AZIMUTH_STOPS[i], b = SP_AZIMUTH_STOPS[i + 1];
+      return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)}, ${Math.round(a[1] + (b[1] - a[1]) * t)}, ${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+    }
+
     function colorForLine(tk, roadType, numVal) {
       if (state.parityColors) {
         if (numVal != null && Number.isFinite(numVal)) return parityColorForNum(numVal);
@@ -18146,6 +18173,20 @@ window.BRAZIL_LINES_DATA = {
           if (/^\d+$/.test(s)) return parityColorForNum(parseInt(s, 10));
         }
         return "#64748b";
+      }
+      if (state.spAzimuthColors) {
+        if (numVal != null && Number.isFinite(numVal)) return azimuthColorForNum(numVal);
+        if (tk) {
+          const sep = tk.lastIndexOf("|");
+          const tag = sep >= 0 ? tk.slice(sep + 1) : tk;
+          const s = shortTagLabel(tag);
+          const m = s.match(/^(\d+)/);
+          if (m) {
+            const base = m[1].length === 2 ? parseInt(m[1], 10) * 10 + 4 : parseInt(m[1], 10);
+            return azimuthColorForNum(base);
+          }
+        }
+        return "#94a3b8";
       }
       if (state.colorByDigit === "2") return TAG_COLORS_2D.get(tk) || TAG_COLORS.get(tk) || "#334155";
       return TAG_COLORS.get(tk) || "#334155";
@@ -18520,7 +18561,7 @@ window.BRAZIL_LINES_DATA = {
       showOtherCities: false,
       showStates: false,
       activeTab: "explore",
-      rulesSort: "type",
+      rulesSort: "rating",
       showMethodology: false,
       activeRuleId: null,
       activeRuleStates: null,
@@ -18528,6 +18569,7 @@ window.BRAZIL_LINES_DATA = {
       activeRuleParity: null,
       parityFilter: null,
       parityColors: false,
+      spAzimuthColors: false,
       colorByDigit: "1",
       numRange: null,
       centerLat: -14.2,
@@ -19125,8 +19167,9 @@ window.BRAZIL_LINES_DATA = {
         b.classList.toggle("active", state.firstDigits.has(v) && !b.disabled);
       });
       setHeadPairState(firstDigitAllBtn, firstDigitClearBtn, [...state.firstDigits].filter((d) => availFirst.has(d)).length, availFirst.size);
-      colorFirstDigitBtn.classList.toggle("active", !state.parityColors && state.colorByDigit === "1");
-      colorSecondDigitBtn.classList.toggle("active", !state.parityColors && state.colorByDigit === "2");
+      const customColor = state.parityColors || state.spAzimuthColors;
+      colorFirstDigitBtn.classList.toggle("active", !customColor && state.colorByDigit === "1");
+      colorSecondDigitBtn.classList.toggle("active", !customColor && state.colorByDigit === "2");
 
       toggleLabelsBtn.classList.toggle("active", state.showLabels);
       toggleKeyCitiesBtn.classList.toggle("active", state.showKeyCities);
@@ -19299,13 +19342,14 @@ window.BRAZIL_LINES_DATA = {
     }
 
     function clearActiveRule() {
-      if (!state.activeRuleId && !state.activeRuleStates && !state.focusedRuleState && !state.activeRuleParity && !state.parityFilter && !state.parityColors && !state.numRange) return;
+      if (!state.activeRuleId && !state.activeRuleStates && !state.focusedRuleState && !state.activeRuleParity && !state.parityFilter && !state.parityColors && !state.spAzimuthColors && !state.numRange) return;
       state.activeRuleId = null;
       state.activeRuleStates = null;
       state.focusedRuleState = null;
       state.activeRuleParity = null;
       state.parityFilter = null;
       state.parityColors = false;
+      state.spAzimuthColors = false;
       state.numRange = null;
       renderRulesPanel();
       renderPatternBar();
@@ -19315,6 +19359,7 @@ window.BRAZIL_LINES_DATA = {
       if (!state.activeRuleParity) return;
       state.parityFilter = mode;
       if (state.activeRuleParity === "diagonal") {
+        state.spAzimuthColors = false;
         if (mode === null) {
           state.parityColors = true;
         } else {
@@ -19323,6 +19368,7 @@ window.BRAZIL_LINES_DATA = {
         }
       } else if (state.activeRuleParity === "sp") {
         state.parityColors = false;
+        state.spAzimuthColors = (mode === "even");
         state.colorByDigit = "1";
       }
       state.selectedTags.clear();
@@ -19418,7 +19464,7 @@ window.BRAZIL_LINES_DATA = {
         const opts = state.activeRuleParity === "sp"
           ? [
               { mode: "odd", label: "Odd \u00B7 Dist (km)", swatch: null, title: "Odd SP roads: distance in km from S\u00E3o Paulo (Pra\u00E7a da S\u00E9), colored by 1st digit" },
-              { mode: "even", label: "Even \u00B7 Azimuth (\u00B0)", swatch: null, title: "Even SP roads: clockwise compass bearing (0\u00B0\u2013360\u00B0) from S\u00E3o Paulo, colored by 1st digit" },
+              { mode: "even", label: "Even \u00B7 Azimuth (\u00B0)", swatch: "azimuth", title: "Even SP roads: clockwise compass bearing (0\u00B0\u2013360\u00B0) from S\u00E3o Paulo (circular azimuth spectrum; >360 gray)" },
               { mode: null, label: "All", swatch: null, title: "All SP-0xx\u20136xx roads (both odd and even)" },
             ]
           : [
@@ -19516,19 +19562,6 @@ window.BRAZIL_LINES_DATA = {
       const actions = document.createElement("span");
       actions.className = "head-actions";
 
-      const byTypeBtn = document.createElement("button");
-      byTypeBtn.type = "button";
-      byTypeBtn.className = "head-link" + (state.rulesSort === "type" ? " active" : "");
-      byTypeBtn.textContent = "By type";
-      byTypeBtn.addEventListener("click", () => {
-        if (state.rulesSort === "type") return;
-        state.rulesSort = "type";
-        renderRulesPanel();
-      });
-
-      const dot = document.createElement("span");
-      dot.textContent = "\u00B7";
-
       const byRatingBtn = document.createElement("button");
       byRatingBtn.type = "button";
       byRatingBtn.className = "head-link" + (state.rulesSort === "rating" ? " active" : "");
@@ -19539,29 +19572,40 @@ window.BRAZIL_LINES_DATA = {
         renderRulesPanel();
       });
 
-      actions.appendChild(byTypeBtn);
-      actions.appendChild(dot);
+      const dot = document.createElement("span");
+      dot.textContent = "\u00B7";
+
+      const byLetterBtn = document.createElement("button");
+      byLetterBtn.type = "button";
+      byLetterBtn.className = "head-link" + (state.rulesSort === "letter" ? " active" : "");
+      byLetterBtn.textContent = "By letter";
+      byLetterBtn.addEventListener("click", () => {
+        if (state.rulesSort === "letter") return;
+        state.rulesSort = "letter";
+        renderRulesPanel();
+      });
+
       actions.appendChild(byRatingBtn);
+      actions.appendChild(dot);
+      actions.appendChild(byLetterBtn);
       toolbar.appendChild(sortLbl);
       toolbar.appendChild(actions);
       rulesPanel.appendChild(toolbar);
 
-      if (state.rulesSort === "rating") {
-        const sorted = [...BRAZIL_RULES].sort((a, b) => b.rating.score - a.rating.score || a.name.localeCompare(b.name));
-        for (const r of sorted) rulesPanel.appendChild(buildRuleRow(r));
-      } else {
-        const groupOrder = ["National", "State (Federal System)", "State"];
-        for (const grp of groupOrder) {
-          const items = BRAZIL_RULES
-            .filter((r) => r.group === grp)
-            .sort((a, b) => b.rating.score - a.rating.score || a.name.localeCompare(b.name));
-          if (items.length === 0) continue;
-          const head = document.createElement("div");
-          head.className = "rules-group-head";
-          head.textContent = grp;
-          rulesPanel.appendChild(head);
-          for (const r of items) rulesPanel.appendChild(buildRuleRow(r));
-        }
+      const groupOrder = ["National", "State (Federal System)", "State"];
+      const cmp = state.rulesSort === "letter"
+        ? (a, b) => a.name.localeCompare(b.name)
+        : (a, b) => b.rating.score - a.rating.score || a.name.localeCompare(b.name);
+      for (const grp of groupOrder) {
+        const items = BRAZIL_RULES
+          .filter((r) => r.group === grp)
+          .sort(cmp);
+        if (items.length === 0) continue;
+        const head = document.createElement("div");
+        head.className = "rules-group-head";
+        head.textContent = grp;
+        rulesPanel.appendChild(head);
+        for (const r of items) rulesPanel.appendChild(buildRuleRow(r));
       }
 
       const meth = document.createElement("details");
@@ -19617,6 +19661,7 @@ window.BRAZIL_LINES_DATA = {
       state.activeRuleParity = pMode;
       state.parityFilter = p.defaultParity || null;
       state.parityColors = (pMode === "diagonal" && state.parityFilter === null);
+      state.spAzimuthColors = (pMode === "sp" && state.parityFilter === "even");
       state.numRange = p.numRange ? [...p.numRange] : null;
 
       replaceSet(state.roadTypes, p.roadTypes || ROAD_TYPES);
@@ -19678,14 +19723,16 @@ window.BRAZIL_LINES_DATA = {
     firstDigitClearBtn.addEventListener("click", () => { clearActiveRule(); state.firstDigits.clear(); autoSyncColorDigit(); state.selectedTags.clear(); applyFilters(false); });
 
     colorFirstDigitBtn.addEventListener("click", () => {
-      if (!state.parityColors && state.colorByDigit === "1") return;
-      if (state.parityColors) state.parityColors = false;
+      if (!state.parityColors && !state.spAzimuthColors && state.colorByDigit === "1") return;
+      state.parityColors = false;
+      state.spAzimuthColors = false;
       state.colorByDigit = "1";
       applyFilters(false);
     });
     colorSecondDigitBtn.addEventListener("click", () => {
-      if (!state.parityColors && state.colorByDigit === "2") return;
-      if (state.parityColors) state.parityColors = false;
+      if (!state.parityColors && !state.spAzimuthColors && state.colorByDigit === "2") return;
+      state.parityColors = false;
+      state.spAzimuthColors = false;
       state.colorByDigit = "2";
       applyFilters(false);
     });

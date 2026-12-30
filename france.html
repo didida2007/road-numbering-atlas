@@ -81976,7 +81976,7 @@ window.FRANCE_LINES_DATA = {
       showOtherCities: false,
       showDepts: false,
       activeTab: "explore",
-      rulesSort: "type",
+      rulesSort: "rating",
       showMethodology: false,
       activeRuleId: null,
       colorByDigit: "1",
@@ -82867,19 +82867,6 @@ window.FRANCE_LINES_DATA = {
       const actions = document.createElement("span");
       actions.className = "head-actions";
 
-      const byTypeBtn = document.createElement("button");
-      byTypeBtn.type = "button";
-      byTypeBtn.className = "head-link" + (state.rulesSort === "type" ? " active" : "");
-      byTypeBtn.textContent = "By type";
-      byTypeBtn.addEventListener("click", () => {
-        if (state.rulesSort === "type") return;
-        state.rulesSort = "type";
-        renderRulesPanel();
-      });
-
-      const dot = document.createElement("span");
-      dot.textContent = "\u00B7";
-
       const byRatingBtn = document.createElement("button");
       byRatingBtn.type = "button";
       byRatingBtn.className = "head-link" + (state.rulesSort === "rating" ? " active" : "");
@@ -82890,29 +82877,40 @@ window.FRANCE_LINES_DATA = {
         renderRulesPanel();
       });
 
-      actions.appendChild(byTypeBtn);
-      actions.appendChild(dot);
+      const dot = document.createElement("span");
+      dot.textContent = "\u00B7";
+
+      const byLetterBtn = document.createElement("button");
+      byLetterBtn.type = "button";
+      byLetterBtn.className = "head-link" + (state.rulesSort === "letter" ? " active" : "");
+      byLetterBtn.textContent = "By letter";
+      byLetterBtn.addEventListener("click", () => {
+        if (state.rulesSort === "letter") return;
+        state.rulesSort = "letter";
+        renderRulesPanel();
+      });
+
       actions.appendChild(byRatingBtn);
+      actions.appendChild(dot);
+      actions.appendChild(byLetterBtn);
       toolbar.appendChild(sortLbl);
       toolbar.appendChild(actions);
       rulesPanel.appendChild(toolbar);
 
-      if (state.rulesSort === "rating") {
-        const sorted = [...FRANCE_RULES].sort((a, b) => b.rating.score - a.rating.score || a.name.localeCompare(b.name));
-        for (const r of sorted) rulesPanel.appendChild(buildRuleRow(r));
-      } else {
-        const groupOrder = ["Expressway", "National", "Departmental"];
-        for (const grp of groupOrder) {
-          const items = FRANCE_RULES
-            .filter((r) => r.group === grp)
-            .sort((a, b) => b.rating.score - a.rating.score || a.name.localeCompare(b.name));
-          if (items.length === 0) continue;
-          const head = document.createElement("div");
-          head.className = "rules-group-head";
-          head.textContent = grp;
-          rulesPanel.appendChild(head);
-          for (const r of items) rulesPanel.appendChild(buildRuleRow(r));
-        }
+      const groupOrder = ["Expressway", "National", "Departmental"];
+      const cmp = state.rulesSort === "letter"
+        ? (a, b) => a.name.localeCompare(b.name)
+        : (a, b) => b.rating.score - a.rating.score || a.name.localeCompare(b.name);
+      for (const grp of groupOrder) {
+        const items = FRANCE_RULES
+          .filter((r) => r.group === grp)
+          .sort(cmp);
+        if (items.length === 0) continue;
+        const head = document.createElement("div");
+        head.className = "rules-group-head";
+        head.textContent = grp;
+        rulesPanel.appendChild(head);
+        for (const r of items) rulesPanel.appendChild(buildRuleRow(r));
       }
 
       const meth = document.createElement("details");
