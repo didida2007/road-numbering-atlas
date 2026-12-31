@@ -5,21 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Interactive minimalist map of French road numbering (Autoroutes, Nationales, Départementales) across Metropolitan France." />
   <title>France Road Atlas</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='%231e293b'/><circle cx='16' cy='16' r='4.5' fill='%23e1e8f0'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='%232b6777'/><circle cx='16' cy='16' r='4.5' fill='%23ffffff'/></svg>" />
   <style>
     :root {
-      --canvas-bg: #dce7f1;
-      --surface: #fafaf9;
-      --surface-subtle: #f3f5f7;
-      --border: #e3e6eb;
-      --border-strong: #c8d0dc;
-      --ink: #27303f;
-      --ink-muted: #7c8798;
+      --canvas-bg: #e8edf2;
+      --surface: #ffffff;
+      --surface-subtle: #f5f7f9;
+      --tab-rail: #edf1f5;
+      --border: #e1e7ee;
+      --border-strong: #c8d2dc;
+      --border-hairline: #edf1f5;
+      --ink: #16202a;
+      --ink-muted: #5e6b78;
+      --accent: #2b6777;
+      --accent-ring: rgba(43, 103, 119, 0.18);
       --pill-bg: #ffffff;
-      --pill-hover: #f1f4f8;
-      --pill-active-bg: #e1e8f0;
-      --pill-active-border: #aebccb;
-      --pill-active-ink: #1e293b;
+      --pill-hover: #f3f6f8;
+      --pill-active-bg: #eaf2f4;
+      --pill-active-border: #8bb3be;
+      --pill-active-ink: #173d47;
+      --tab-count-bg: #e1e7ee;
+      --tooltip-bg: #16202a;
+      --scrollbar-thumb: #c8d2dc;
+      --link-underline: #9eb0c2;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,7 +71,7 @@
     }
 
     .brand { display: flex; align-items: center; gap: 9px; }
-    .brand-mark { width: 8px; height: 8px; border-radius: 50%; background: #475569; flex-shrink: 0; }
+    .brand-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
     .sidebar-header h1 { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
     .subtitle { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
 
@@ -96,7 +104,7 @@
     .sidebar-tab:focus-visible,
     .rule-row:focus-visible,
     .meth-summary:focus-visible {
-      outline: 2px solid #475569;
+      outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
 
@@ -106,7 +114,7 @@
       gap: 4px;
       padding: 8px 16px;
       border-bottom: 1px solid var(--border);
-      background: #f1f4f8;
+      background: var(--tab-rail);
       flex-shrink: 0;
     }
 
@@ -145,7 +153,7 @@
       font-size: 10px;
       font-weight: 700;
       color: var(--ink-muted);
-      background: #e9edf2;
+      background: var(--tab-count-bg);
       padding: 1px 5px;
       border-radius: 99px;
       line-height: 1.3;
@@ -174,7 +182,7 @@
       justify-content: space-between;
       margin-bottom: 10px;
       padding-bottom: 8px;
-      border-bottom: 1px solid #eef0f3;
+      border-bottom: 1px solid var(--border-hairline);
     }
 
     .rules-group-head {
@@ -256,7 +264,7 @@
     .rules-methodology {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid #eef0f3;
+      border-top: 1px solid var(--border-hairline);
     }
 
     .meth-summary {
@@ -382,13 +390,13 @@
       border-radius: 99px;
       flex-shrink: 0;
     }
-    .search-section { padding: 8px 16px; border-bottom: 1px solid #eef0f3; position: relative; }
+    .search-section { padding: 8px 16px; border-bottom: 1px solid var(--border-hairline); position: relative; }
     .search-box {
       position: relative; display: flex; align-items: center;
       background: var(--pill-bg); border: 1px solid var(--border); border-radius: 7px;
       padding: 0 8px; height: 30px; transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
-    .search-box:focus-within { border-color: var(--pill-active-border); box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.18); }
+    .search-box:focus-within { border-color: var(--pill-active-border); box-shadow: 0 0 0 2px var(--accent-ring); }
     .search-icon { width: 13px; height: 13px; color: var(--ink-muted); flex-shrink: 0; margin-right: 6px; }
     .search-input {
       border: none; outline: none; background: transparent; width: 100%;
@@ -412,7 +420,7 @@
       width: 100%; border: none; background: transparent; text-align: left;
       padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; font-family: inherit; font-size: 11.5px; color: var(--ink);
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--border-hairline);
     }
     .search-item:last-child { border-bottom: none; }
     .search-item:hover, .search-item.active { background: var(--pill-hover); }
@@ -426,7 +434,7 @@
     }
     .search-empty { padding: 8px 10px; font-size: 11px; color: var(--ink-muted); }
 
-    .filter-section { padding: 9px 16px; border-bottom: 1px solid #eef0f3; }
+    .filter-section { padding: 9px 16px; border-bottom: 1px solid var(--border-hairline); }
     .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
     .section-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted); }
 
@@ -445,14 +453,14 @@
     @media (max-width: 340px) { #roadTypeGroup { flex-wrap: wrap; } }
     .pill-group.scroll-box { max-height: 122px; overflow-y: auto; padding-right: 4px; align-content: flex-start; }
     .pill-group.scroll-box::-webkit-scrollbar { width: 4px; }
-    .pill-group.scroll-box::-webkit-scrollbar-thumb { background: #d6dce4; border-radius: 99px; }
+    .pill-group.scroll-box::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
     .pill-group.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
     .pill-group.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
     .pill-group.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .pill-group.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .color-digit-row {
       display: flex; align-items: center; justify-content: space-between;
-      margin-top: 7px; padding-top: 6px; border-top: 1px dashed #eef0f3;
+      margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border-hairline);
     }
 
     .pill {
@@ -477,7 +485,7 @@
     .legend-group-title {
       width: 100%; font-size: 9.5px; font-weight: 700; color: var(--ink-muted);
       letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 0 3px;
-      border-bottom: 1px solid #eef0f3; margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-hairline); margin-bottom: 4px;
     }
     .legend-group-title:first-child { padding-top: 0; }
     .empty-hint { font-size: 11.5px; color: var(--ink-muted); line-height: 1.45; padding: 2px 0; }
@@ -532,7 +540,7 @@
 
     .hover-tooltip {
       position: absolute; top: 0; left: 0; pointer-events: none; z-index: 30;
-      background: #1e293b; color: #ffffff; padding: 4px 9px; border-radius: 6px;
+      background: var(--tooltip-bg); color: #ffffff; padding: 4px 9px; border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11.5px; font-weight: 600; white-space: nowrap;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2); will-change: transform; display: none;
@@ -549,15 +557,15 @@
 
     .map-caption {
       position: absolute; bottom: 18px; left: 18px; right: 175px; z-index: 15;
-      font-size: 11px; color: #64748b; display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 11px; color: var(--ink-muted); display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px;
     }
-    .map-caption a { color: #475569; text-decoration: none; border-bottom: 1px dotted #94a3b8; }
-    .map-caption a:hover { color: #1e293b; border-bottom-color: #1e293b; }
+    .map-caption a { color: var(--ink-muted); text-decoration: none; border-bottom: 1px dotted var(--link-underline); }
+    .map-caption a:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
     .sidebar-body::-webkit-scrollbar,
     .rules-panel::-webkit-scrollbar { width: 5px; }
     .sidebar-body::-webkit-scrollbar-thumb,
-    .rules-panel::-webkit-scrollbar-thumb { background: #d6dce4; border-radius: 99px; }
+    .rules-panel::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 99px; }
 
     @media (max-width: 1280px) {
       .map-caption .hint-text { display: none; }
@@ -81441,6 +81449,8 @@ window.FRANCE_LINES_DATA = {
 
   <script>
   (() => {
+    const MAP_THEME = { canvasBg: "#e8edf2", insetBg: "#dfe6ee", insetBorder: "#c8d2dc", insetLabel: "#5e6b78", shadow: "rgba(15, 28, 46, 0.11)", shadowFill: "#f5f7f9", landActive: "#ffffff", landDimmed: "#dfe5ec", borderFocused: "#8fa0b2", borderNormal: "#bfc9d4", borderDimmed: "#cfd7e0" };
+
     const BORDERS = window.FRANCE_BORDERS || [];
     const RAW = window.FRANCE_LINES_DATA || { roadTypes: [], regions: [], depts: [], lines: [] };
 
@@ -81557,13 +81567,15 @@ window.FRANCE_LINES_DATA = {
     }
 
     function firstDigitOfTag(tag) {
-      return shortTagLabel(tag).charAt(0);
+      const m = tag.match(/(\d+x*)$/i);
+      return (m ? m[1] : tag).charAt(0);
     }
 
     function secondDigitOfTag(tag) {
-      const s = shortTagLabel(tag);
-      const m = s.match(/^\d(\d)/);
-      return m ? m[1] : s.charAt(0);
+      const m = tag.match(/(\d+x*)$/i);
+      const s = m ? m[1] : tag;
+      const m2 = s.match(/^\d(\d)/);
+      return m2 ? m2[1] : s.charAt(0);
     }
 
     function tagKey(l) {
@@ -81617,9 +81629,10 @@ window.FRANCE_LINES_DATA = {
       const encMult = Math.pow(Math.min(1, kmShare / refKm), 0.18);
       const zoneBits = m.zoneBits != null ? m.zoneBits : 2.35;
       const effZoneBits = Math.max(0.5, zoneBits);
-      const zoneMult = Math.pow(Math.min(1, effZoneBits / 2.35), 0.24);
+      const zoneMult = Math.pow(Math.min(1, effZoneBits / 2.35), 0.24) * (1 + 0.05 * Math.min(1, Math.max(0, (effZoneBits - 2.35) / 1.65)));
+      const scanGate = Math.pow(Math.min(1, Math.max(10, scanValue) / 50), 0.22);
       const coverage = Math.max(0.05, Math.min(1, m.coverage != null ? m.coverage : 1));
-      const score = Math.round(baseScore * encMult * zoneMult * Math.pow(coverage, 0.25));
+      const score = Math.round(baseScore * encMult * zoneMult * scanGate * Math.pow(coverage, 0.25));
       const stars = score >= 77 ? 5 : score >= 69 ? 4 : score >= 63 ? 3 : score >= 54 ? 2 : 1;
       return {
         stars, score, scope, purity, scanValue, learnability,
@@ -82259,7 +82272,7 @@ window.FRANCE_LINES_DATA = {
     }
 
     function drawMap() {
-      ctx.fillStyle = "#dce7f1";
+      ctx.fillStyle = MAP_THEME.canvasBg;
       ctx.fillRect(0, 0, viewW, viewH);
 
       const cLat = state.centerLat, cLng = state.centerLng;
@@ -82269,7 +82282,7 @@ window.FRANCE_LINES_DATA = {
       // 1a. Subtle coastal drop shadow (skipped while actively dragging for smooth 60 FPS)
       if (!isDragging) {
         ctx.save();
-        ctx.shadowColor = "rgba(30, 58, 95, 0.13)";
+        ctx.shadowColor = MAP_THEME.shadow;
         ctx.shadowBlur = 11;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 2;
@@ -82284,7 +82297,7 @@ window.FRANCE_LINES_DATA = {
             ctx.closePath();
           }
         }
-        ctx.fillStyle = "#f4f6f8";
+        ctx.fillStyle = MAP_THEME.shadowFill;
         ctx.fill();
         ctx.restore();
       }
@@ -82301,10 +82314,10 @@ window.FRANCE_LINES_DATA = {
           }
           ctx.closePath();
         }
-        ctx.fillStyle = isActive ? (REGION_TINTS[d.region] || "#fbfaf6") : "#eef2f6";
+        ctx.fillStyle = isActive ? MAP_THEME.landActive : MAP_THEME.landDimmed;
         ctx.fill();
         ctx.lineWidth = isActive ? (state.depts.size <= 5 ? 1.45 : 0.95) : 0.65;
-        ctx.strokeStyle = isActive ? (state.depts.size <= 5 ? "#94a3b8" : "#bcc8d5") : "#d4dde6";
+        ctx.strokeStyle = isActive ? (state.depts.size <= 5 ? MAP_THEME.borderFocused : MAP_THEME.borderNormal) : MAP_THEME.borderDimmed;
         ctx.stroke();
       }
 
@@ -82934,7 +82947,7 @@ window.FRANCE_LINES_DATA = {
       const body = document.createElement("div");
       body.className = "meth-body";
       body.innerHTML =
-        `<div class="meth-formula">Score = round(Base &times; Encounter &times; Zones &times; Coverage)</div>` +
+        `<div class="meth-formula">Score = round(Base &times; Encounter &times; Zones &times; ScanGate &times; Coverage)</div>` +
         `<div class="meth-head">Weighted base (0&ndash;100)</div>` +
         `<ul class="meth-list">` +
           `<li><strong>Scope (30%):</strong> road tier (<code>National / Expressway 30</code>, <code>Departmental 6</code>) + land area <code>58&middot;&radic;(area / 548,098 km&sup2;)</code> + multi-dept bonus <code>12&middot;ln(depts)/ln(96)</code>.</li>` +
@@ -82945,7 +82958,8 @@ window.FRANCE_LINES_DATA = {
         `<div class="meth-head">Multipliers</div>` +
         `<ul class="meth-list">` +
           `<li><strong>Encounter (km share):</strong> <code>min(1, kmShare / refKm)<sup>0.18</sup></code> using ruled km / territory km (<code>refKm</code>: <code>5%</code> National/Expressway, <code>35%</code> Departmental) to discount sparse spur networks.</li>` +
-          `<li><strong>Zone resolution:</strong> <code>min(1, H / 2.35)<sup>0.24</sup></code> from Shannon entropy <code>H = &minus;&Sigma; p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></code> (effective zones = <code>2<sup>H</sup></code>, clamped at <code>0.5</code> bits for scoring). Full credit at <code>&ge; 5.1</code> balanced zones; discounts 2&ndash;3 zone splits.</li>` +
+          `<li><strong>Zone resolution:</strong> <code>min(1, H / 2.35)<sup>0.24</sup></code> below <code>2.35</code> bits (<code>5.1</code> balanced zones) from Shannon entropy <code>H = &minus;&Sigma; p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></code> (effective zones = <code>2<sup>H</sup></code>, clamped at <code>0.5</code> bits for scoring), plus up to <code>+5%</code> credit for finer grids up to <code>H = 4.0</code> (<code>16</code> zones).</li>` +
+          `<li><strong>Scan gate:</strong> <code>min(1, Scan / 50)<sup>0.22</sup></code>, discounting trivial-to-scan 1-digit skeletons while leaving all <code>Scan &ge; 50</code> systems untouched.</li>` +
           `<li><strong>Coverage:</strong> <code>coverage<sup>0.25</sup></code>, applying a smooth penalty when unruled outlier digits are omitted.</li>` +
         `</ul>` +
         `<div class="meth-head">Star bands &amp; qualification</div>` +
