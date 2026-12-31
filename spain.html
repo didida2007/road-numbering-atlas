@@ -69777,11 +69777,13 @@ window.SPAIN_LINES_DATA = {
       // 2. Core Purity (0–100, 25%): k=5 spatial purity of the roads covered by the rule
       const purity = Math.max(0, Math.min(100, Math.round(m.corePurity || 0)));
 
-      // 3. Scan Difficulty / Payoff (0–100, 25%): 4-digit > 3d+4d > rural-letter > 3-digit > 1-digit + road/span haystack
+      // 3. Scan Difficulty / Payoff (0–100, 25%): class base + road/span haystack
       const digBase = m.digitClass === "4d" ? 72
         : m.digitClass === "3d+4d" ? 68
         : m.digitClass === "rural-letter" ? 60
         : m.digitClass === "3d" ? 48
+        : m.digitClass === "2d+3d" ? 44
+        : m.digitClass === "2d" ? 32
         : 15;
       const haystack = Math.min(28, Math.max(0,
         12 * Math.log10(Math.max(15, m.roads || 15) / 15) +
@@ -69799,8 +69801,9 @@ window.SPAIN_LINES_DATA = {
         : 0.35;
       const kmShare = m.kmShare != null ? Math.max(0.01, Math.min(1, m.kmShare)) : refKm;
       const encMult = Math.pow(Math.min(1, kmShare / refKm), 0.18);
-      const zoneBits = m.zoneBits != null ? Math.max(0.5, m.zoneBits) : 2.35;
-      const zoneMult = Math.pow(Math.min(1, zoneBits / 2.35), 0.24) * (1 + 0.05 * Math.min(1, Math.max(0, (zoneBits - 2.35) / 1.65)));
+      const zoneBits = m.zoneBits != null ? m.zoneBits : 2.35;
+      const effZoneBits = Math.max(0.5, zoneBits);
+      const zoneMult = Math.pow(Math.min(1, effZoneBits / 2.35), 0.24) * (1 + 0.05 * Math.min(1, Math.max(0, (effZoneBits - 2.35) / 1.65)));
       const scanGate = Math.pow(Math.min(1, Math.max(10, scanValue) / 50), 0.22);
       const coverage = Math.max(0.05, Math.min(1, m.coverage != null ? m.coverage : 1));
       const score = Math.round(baseScore * encMult * zoneMult * scanGate * Math.pow(coverage, 0.25));
@@ -69809,7 +69812,7 @@ window.SPAIN_LINES_DATA = {
         stars, score, scope, purity, scanValue, learnability,
         coveragePct: Math.round(coverage * 100),
         kmSharePct: Math.round(kmShare * 100),
-        effZones: Math.round(Math.pow(2, zoneBits) * 10) / 10,
+        effZones: zoneBits <= 0.01 ? 1 : Math.round(Math.pow(2, zoneBits) * 10) / 10,
       };
     }
 
@@ -70291,7 +70294,7 @@ window.SPAIN_LINES_DATA = {
       const onlyBalearicsLines = mainLines.length > 0 && mainLines.every((l) => l.community === "Illes Balears");
       const useArchipelagoBorders = state.canariasOnlyMode || onlyBalearicsLines;
 
-      if (mainLines.length > 0 && !useArchipelagoBorders) {
+      if (mainLines.length > 0 && !useArchipelagoBorders && state.provinces.size <= 12) {
         for (const l of mainLines) {
           if (l.minLat < minLat) minLat = l.minLat;
           if (l.maxLat > maxLat) maxLat = l.maxLat;
@@ -70909,24 +70912,48 @@ window.SPAIN_LINES_DATA = {
       const activeLayers = (state.showLabels ? 1 : 0) + (state.showKeyCities ? 1 : 0) + (state.showOtherCities ? 1 : 0) + (state.showProvs ? 1 : 0);
       setHeadPairState(layerAllBtn, layerClearBtn, activeLayers, 4);
 
-      // Update top-left province badge when 1–3 provinces are selected (safe DOM construction)
-      if (state.provinces.size >= 1 && state.provinces.size <= 3) {
+      // Unified top-left badge:
+      // - 1 subdivision -> "<Province>" / "<Community>" (sub omitted if identical)
+      // - 1 community with 2+ provinces -> "<Community>" / "<N> provinces"
+      // - 2–3 provinces across multiple communities -> "<P1> · <P2>" / "<N> provinces"
+      if (state.provinces.size === 1) {
+        const prov = [...state.provinces][0];
+        const comm = PROV_TO_COMM.get(prov) || "";
+        provBadge.textContent = "";
+        const titleEl = document.createElement("div");
+        titleEl.className = "prov-badge-title";
+        titleEl.textContent = prov;
+        provBadge.appendChild(titleEl);
+        if (comm && comm !== prov) {
+          const subEl = document.createElement("div");
+          subEl.className = "prov-badge-sub";
+          subEl.textContent = comm;
+          provBadge.appendChild(subEl);
+        }
+        provBadge.classList.remove("hidden");
+      } else if (state.communities.size === 1 && state.provinces.size >= 2) {
+        const comm = [...state.communities][0];
+        provBadge.textContent = "";
+        const titleEl = document.createElement("div");
+        titleEl.className = "prov-badge-title";
+        titleEl.textContent = comm;
+        provBadge.appendChild(titleEl);
+        const subEl = document.createElement("div");
+        subEl.className = "prov-badge-sub";
+        subEl.textContent = `${state.provinces.size} provinces`;
+        provBadge.appendChild(subEl);
+        provBadge.classList.remove("hidden");
+      } else if (state.provinces.size >= 2 && state.provinces.size <= 3) {
         const chosen = [...state.provinces].sort((a, b) => a.localeCompare(b));
-        const comms = [...new Set(chosen.map((p) => PROV_TO_COMM.get(p)).filter(Boolean))];
-        const subText = chosen.length === 1
-          ? (comms[0] && comms[0] !== chosen[0] ? comms[0] : "")
-          : (comms.length === 1 ? `${comms[0]} · ${chosen.length} provinces` : `${chosen.length} provinces`);
         provBadge.textContent = "";
         const titleEl = document.createElement("div");
         titleEl.className = "prov-badge-title";
         titleEl.textContent = chosen.join(" · ");
         provBadge.appendChild(titleEl);
-        if (subText) {
-          const subEl = document.createElement("div");
-          subEl.className = "prov-badge-sub";
-          subEl.textContent = subText;
-          provBadge.appendChild(subEl);
-        }
+        const subEl = document.createElement("div");
+        subEl.className = "prov-badge-sub";
+        subEl.textContent = `${chosen.length} provinces`;
+        provBadge.appendChild(subEl);
         provBadge.classList.remove("hidden");
       } else {
         provBadge.classList.add("hidden");

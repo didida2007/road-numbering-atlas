@@ -18236,8 +18236,9 @@ window.BRAZIL_LINES_DATA = {
       const refKm = m.roadType === "National" ? 0.05 : 0.25;
       const kmShare = m.kmShare != null ? Math.max(0.01, Math.min(1, m.kmShare)) : refKm;
       const encMult = Math.pow(Math.min(1, kmShare / refKm), 0.18);
-      const zoneBits = m.zoneBits != null ? Math.max(0.5, m.zoneBits) : 2.35;
-      const zoneMult = Math.pow(Math.min(1, zoneBits / 2.35), 0.24) * (1 + 0.05 * Math.min(1, Math.max(0, (zoneBits - 2.35) / 1.65)));
+      const zoneBits = m.zoneBits != null ? m.zoneBits : 2.35;
+      const effZoneBits = Math.max(0.5, zoneBits);
+      const zoneMult = Math.pow(Math.min(1, effZoneBits / 2.35), 0.24) * (1 + 0.05 * Math.min(1, Math.max(0, (effZoneBits - 2.35) / 1.65)));
       const scanGate = Math.pow(Math.min(1, Math.max(10, scanValue) / 50), 0.22);
       const coverage = Math.max(0.05, Math.min(1, m.coverage != null ? m.coverage : 1));
       const score = Math.round(baseScore * encMult * zoneMult * scanGate * Math.pow(coverage, 0.25));
@@ -18246,7 +18247,7 @@ window.BRAZIL_LINES_DATA = {
         stars, score, scope, purity, scanValue, learnability,
         coveragePct: Math.round(coverage * 100),
         kmSharePct: Math.round(kmShare * 100),
-        effZones: Math.round(Math.pow(2, zoneBits) * 10) / 10,
+        effZones: zoneBits <= 0.01 ? 1 : Math.round(Math.pow(2, zoneBits) * 10) / 10,
       };
     }
 
@@ -19522,7 +19523,7 @@ window.BRAZIL_LINES_DATA = {
       row.type = "button";
       row.className = "rule-row" + (isActive ? " active" : "");
       row.dataset.ruleId = r.id;
-      row.title = `Study rating: ${rt.stars}/5 (${rt.score}/100) \u00B7 Scope ${rt.scope} \u00B7 Purity ${rt.purity} \u00B7 Scan ${rt.scanValue} \u00B7 Learn ${rt.learnability} \u00B7 ${rt.kmSharePct}% km \u00B7 ${rt.effZones} zones` + (rt.coveragePct < 100 ? ` \u00B7 Cov ${rt.coveragePct}%` : "") + (r.note ? ` \u00B7 ${r.note}` : "") + (r.stateHint ? ` \u00B7 States: ${r.stateHint}` : "");
+      row.title = `Study rating: ${rt.stars}/5 (${rt.score}/100) \u00B7 Scope ${rt.scope} \u00B7 Purity ${rt.purity} \u00B7 Scan ${rt.scanValue} \u00B7 Learn ${rt.learnability} \u00B7 ${rt.kmSharePct}% km \u00B7 ${rt.effZones} zones` + (rt.coveragePct < 100 ? ` \u00B7 Cov ${rt.coveragePct}%` : "");
 
       const main = document.createElement("span");
       main.className = "rule-row-main";

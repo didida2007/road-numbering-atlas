@@ -336,60 +336,6 @@
       color: var(--ink);
     }
 
-    .format-legend {
-      position: absolute;
-      bottom: 62px;
-      right: 16px;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      box-shadow: 0 3px 14px rgba(15, 23, 42, 0.07);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      pointer-events: none;
-    }
-
-    .format-legend.hidden { display: none; }
-
-    .format-legend-title {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-bottom: 2px;
-    }
-
-    .format-legend-grid {
-      display: grid;
-      grid-template-columns: auto;
-      gap: 4px 12px;
-    }
-
-    .format-legend-grid.two-col {
-      grid-template-columns: repeat(2, auto);
-    }
-
-    .format-legend-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .format-legend-line {
-      width: 14px;
-      height: 2.5px;
-      border-radius: 99px;
-      flex-shrink: 0;
-    }
     .search-section { padding: 8px 16px; border-bottom: 1px solid var(--border-hairline); position: relative; }
     .search-box {
       position: relative; display: flex; align-items: center;
@@ -582,7 +528,6 @@
       .app-shell.filters-collapsed .sidebar-body,
       .app-shell.filters-collapsed .rules-panel { display: none; }
       .app-shell.filters-collapsed .map-stage { height: auto; min-height: 0; }
-      .format-legend { top: auto; right: auto; bottom: 82px; left: 10px; padding: 6px 9px; }
       .map-top-bar { top: 10px; left: 10px; right: 10px; }
       .pref-badge { padding: 5px 9px; }
       .pref-badge-title { font-size: 12px; }
@@ -760,7 +705,6 @@
         <div id="prefBadge" class="pref-badge hidden"></div>
         <div id="selectedClassBanner" class="selected-banner hidden"></div>
       </div>
-      <div id="formatLegend" class="format-legend hidden"></div>
       <div id="hoverTooltip" class="hover-tooltip"></div>
 
       <div class="map-controls">
@@ -40463,8 +40407,7 @@ window.JAPAN_LINES_DATA = {
       return l.roadType + "|" + l.scopeKey + "|" + l.tag;
     }
 
-    function colorForLine(tk, roadType) {
-      if (state.formatColors && roadType && state.formatColors[roadType]) return state.formatColors[roadType];
+    function colorForLine(tk) {
       if (state.colorByDigit === "2") return TAG_COLORS_2D.get(tk) || TAG_COLORS.get(tk) || "#334155";
       return TAG_COLORS.get(tk) || "#334155";
     }
@@ -40645,18 +40588,6 @@ window.JAPAN_LINES_DATA = {
       return best;
     }
 
-    // Whisper-soft editorial paper tints per Region (8 regions, neighboring regions clearly separated)
-    const REGION_TINTS = {
-      "Hokkaido":         "#f2f7f6",
-      "Tohoku":           "#f4f7f1",
-      "Kanto":            "#fbf5ee",
-      "Chubu":            "#f6f4fa",
-      "Kansai":           "#faf4f2",
-      "Chugoku":          "#f9f8ee",
-      "Shikoku":          "#f3f6fa",
-      "Kyushu & Okinawa": "#fbf6ef",
-    };
-
     const FIRST_DIGIT_FAMILIES = {
       "0": { h: 215, s: 20, l: 42 },
       "1": { h: 354, s: 72, l: 48 },
@@ -40738,8 +40669,6 @@ window.JAPAN_LINES_DATA = {
       activeRuleId: null,
       numRange: null,
       colorByDigit: "1",
-      formatColors: null,
-      formatLegend: null,
       centerLat: 37.5,
       centerLng: 137.8,
       scale: 46,
@@ -40845,7 +40774,6 @@ window.JAPAN_LINES_DATA = {
     const rulesTabCount = document.getElementById("rulesTabCount");
     const sidebarBody = document.querySelector(".sidebar-body");
     const rulesPanel = document.getElementById("rulesPanel");
-    const formatLegendEl = document.getElementById("formatLegend");
     if (rulesTabCount) rulesTabCount.textContent = String(JAPAN_RULES.length);
     const mobileFilterBtn = document.getElementById("mobileFilterBtn");
     const mapStage = document.getElementById("mapStage");
@@ -41456,17 +41384,17 @@ window.JAPAN_LINES_DATA = {
       const activeLayers = (state.showLabels ? 1 : 0) + (state.showKeyCities ? 1 : 0) + (state.showOtherCities ? 1 : 0) + (state.showPrefs ? 1 : 0);
       setHeadPairState(layerAllBtn, layerClearBtn, activeLayers, 4);
 
-      // Top-left prefecture badge when 1–3 prefectures are selected
-      if (state.prefs.size >= 1 && state.prefs.size <= 3) {
-        const chosen = [...state.prefs].sort((a, b) => a.localeCompare(b));
-        const regs = [...new Set(chosen.map((p) => PREF_TO_REGION.get(p)).filter(Boolean))];
-        const subText = chosen.length === 1
-          ? [PREF_TO_KANJI.get(chosen[0]), regs[0]].filter(Boolean).join(" · ")
-          : (regs.length === 1 ? `${regs[0]} · ${chosen.length} prefectures` : `${chosen.length} prefectures`);
+      // Unified top-left badge:
+      // - 1 prefecture -> "<Pref>" / "<Kanji> · <Region>"
+      // - 1 region with 2+ prefectures -> "<Region>" / "<N> prefectures"
+      // - 2–3 prefectures across multiple regions -> "<P1> · <P2>" / "<N> prefectures"
+      if (state.prefs.size === 1) {
+        const pref = [...state.prefs][0];
+        const subText = [PREF_TO_KANJI.get(pref), PREF_TO_REGION.get(pref)].filter(Boolean).join(" · ");
         prefBadge.textContent = "";
         const titleEl = document.createElement("div");
         titleEl.className = "pref-badge-title";
-        titleEl.textContent = chosen.join(" · ");
+        titleEl.textContent = pref;
         prefBadge.appendChild(titleEl);
         if (subText) {
           const subEl = document.createElement("div");
@@ -41474,6 +41402,30 @@ window.JAPAN_LINES_DATA = {
           subEl.textContent = subText;
           prefBadge.appendChild(subEl);
         }
+        prefBadge.classList.remove("hidden");
+      } else if (state.regions.size === 1 && state.prefs.size >= 2) {
+        const reg = [...state.regions][0];
+        prefBadge.textContent = "";
+        const titleEl = document.createElement("div");
+        titleEl.className = "pref-badge-title";
+        titleEl.textContent = reg;
+        prefBadge.appendChild(titleEl);
+        const subEl = document.createElement("div");
+        subEl.className = "pref-badge-sub";
+        subEl.textContent = `${state.prefs.size} prefectures`;
+        prefBadge.appendChild(subEl);
+        prefBadge.classList.remove("hidden");
+      } else if (state.prefs.size >= 2 && state.prefs.size <= 3) {
+        const chosen = [...state.prefs].sort((a, b) => a.localeCompare(b));
+        prefBadge.textContent = "";
+        const titleEl = document.createElement("div");
+        titleEl.className = "pref-badge-title";
+        titleEl.textContent = chosen.join(" · ");
+        prefBadge.appendChild(titleEl);
+        const subEl = document.createElement("div");
+        subEl.className = "pref-badge-sub";
+        subEl.textContent = `${chosen.length} prefectures`;
+        prefBadge.appendChild(subEl);
         prefBadge.classList.remove("hidden");
       } else {
         prefBadge.classList.add("hidden");
@@ -41623,13 +41575,10 @@ window.JAPAN_LINES_DATA = {
     }
 
     function clearActiveRule() {
-      if (!state.activeRuleId && !state.numRange && !state.formatColors && !state.formatLegend) return;
+      if (!state.activeRuleId && !state.numRange) return;
       state.activeRuleId = null;
       state.numRange = null;
-      state.formatColors = null;
-      state.formatLegend = null;
       renderRulesPanel();
-      renderFormatLegend();
     }
 
     function setSidebarTab(tab) {
@@ -41642,32 +41591,6 @@ window.JAPAN_LINES_DATA = {
       tabRulesBtn.setAttribute("aria-selected", isRules ? "true" : "false");
       sidebarBody.classList.toggle("hidden", !isExplore);
       rulesPanel.classList.toggle("open", isRules);
-    }
-
-    function renderFormatLegend() {
-      formatLegendEl.textContent = "";
-      if (!state.formatLegend || !state.formatLegend.items || state.formatLegend.items.length === 0) {
-        formatLegendEl.classList.add("hidden");
-        return;
-      }
-      const title = document.createElement("div");
-      title.className = "format-legend-title";
-      title.textContent = state.formatLegend.title;
-      formatLegendEl.appendChild(title);
-      const grid = document.createElement("div");
-      grid.className = "format-legend-grid" + (state.formatLegend.items.length > 6 ? " two-col" : "");
-      for (const it of state.formatLegend.items) {
-        const row = document.createElement("div");
-        row.className = "format-legend-row";
-        const line = document.createElement("span");
-        line.className = "format-legend-line";
-        line.style.background = it.color;
-        row.appendChild(line);
-        row.appendChild(document.createTextNode(it.label));
-        grid.appendChild(row);
-      }
-      formatLegendEl.appendChild(grid);
-      formatLegendEl.classList.remove("hidden");
     }
 
     function buildRuleRow(r) {
@@ -41812,8 +41735,6 @@ window.JAPAN_LINES_DATA = {
       const p = rule.preset;
       state.activeRuleId = rule.id;
       state.numRange = p.numRange ? [...p.numRange] : null;
-      state.formatColors = null;
-      state.formatLegend = null;
 
       replaceSet(state.roadTypes, p.roadTypes || ROAD_TYPES);
       if (p.regions && p.regions.length > 0) {
@@ -41843,17 +41764,6 @@ window.JAPAN_LINES_DATA = {
       if (p.colorByDigit) state.colorByDigit = p.colorByDigit;
       else autoSyncColorDigit();
 
-      if (p.formatColors) {
-        state.formatColors = { ...p.formatColors };
-        state.formatLegend = p.formatLegend || {
-          title: (p.legendTitle || `${rule.name} ${rule.code}`).toUpperCase(),
-          items: Object.entries(state.formatColors).map(([rt, color]) => ({
-            label: rt,
-            color,
-          })),
-        };
-      }
-
       state.selectedTags.clear();
       state.showLabels = true;
       state.showKeyCities = true;
@@ -41865,7 +41775,6 @@ window.JAPAN_LINES_DATA = {
 
       applyFilters(true);
       renderRulesPanel();
-      renderFormatLegend();
     }
 
     tabExploreBtn.addEventListener("click", () => setSidebarTab("explore"));
@@ -42644,7 +42553,6 @@ window.JAPAN_LINES_DATA = {
     }, { passive: true });
 
     renderRulesPanel();
-    renderFormatLegend();
     resizeCanvas();
     applyFilters(true);
   })();
