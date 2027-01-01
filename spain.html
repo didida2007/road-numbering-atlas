@@ -302,8 +302,9 @@
 
     .rule-row-main {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      gap: 6px;
+      gap: 2px 6px;
       min-width: 0;
     }
 
@@ -311,9 +312,7 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
     }
 
     .rule-row-code {
